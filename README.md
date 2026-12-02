@@ -1,10 +1,14 @@
 # Compra Programada 🛍️
 
-Protótipo interativo de uma funcionalidade para marketplaces que permite organizar compras futuras, distribuindo produtos ao longo dos meses do ano.
+**E se os marketplaces, como Mercado Livre, Amazon e Shopee, tivessem uma aba chamada “Compra Programada”?**
+
+Este projeto apresenta um protótipo interativo de uma funcionalidade para marketplaces: uma área em que consumidores podem organizar compras futuras, distribuindo produtos ao longo dos meses do ano.
 
 ## 💡 A ideia
 
 Além de favoritar produtos para consultar depois, a pessoa pode programar quando pretende comprá-los. Assim, consegue planejar melhor suas compras, acompanhar gastos e receber lembretes no momento certo.
+
+A proposta foi pensada de forma genérica, podendo ser adaptada a diferentes plataformas de comércio eletrônico.
 
 ## ✨ Funcionalidades demonstradas
 
@@ -27,12 +31,9 @@ O protótipo é uma página estática, feita com HTML, CSS e JavaScript puro.
 2. Use os controles acima da interface para navegar entre as telas.
 3. Experimente adicionar produtos, programar meses, ajustar o orçamento e simular notificações.
 
-Também é possível publicar o projeto pelo **GitHub Pages**:
+### 🌐 Acesse o protótipo interativo
 
-1. Acesse **Settings → Pages** no repositório.
-2. Em **Build and deployment**, selecione **Deploy from a branch**.
-3. Escolha a branch **main** e a pasta **/(root)**.
-4. Salve e aguarde a publicação.
+👉 **[Clique aqui para testar a Compra Programada](https://mariadiellen.github.io/compra-programada/)**
 
 ## 🧪 Sobre o protótipo
 
@@ -52,9 +53,3 @@ Protótipo interativo — em evolução.
 ---
 
 **Compra Programada** — planeje hoje as compras de amanhã.
-
-## 🌐 Acesse o protótipo interativo
-
-👉 **[Clique aqui para testar a Compra Programada]  https://mariadiellen.github.io/compra-programada/**
-
-> Para disponibilizar o protótipo, publique o projeto pelo GitHub Pages e substitua o endereço acima pela URL gerada. Assim, qualquer pessoa poderá clicar no link e experimentar a demonstração.
