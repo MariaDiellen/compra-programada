@@ -1,6 +1,6 @@
 # Compra Programada 🛍️
 
-**E se os marketplaces, como Mercado Livre, Amazon e Shopee, tivessem uma aba chamada “Compra Programada”?**
+**E se os marketplaces, como Mercado Livre, Amazon, Shopee e TikTok Shop tivessem uma aba chamada “Compra Programada”?**
 
 Este projeto apresenta um protótipo interativo de uma funcionalidade para marketplaces: uma área em que consumidores podem organizar compras futuras, distribuindo produtos ao longo dos meses do ano.
 
