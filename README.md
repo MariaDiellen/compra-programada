@@ -55,6 +55,6 @@ Protótipo interativo — em evolução.
 
 ## 🌐 Acesse o protótipo interativo
 
-👉 **[Clique aqui para testar a Compra Programada](COLE_AQUI_O_LINK_DO_PROTOTIPO)**
+👉 **[Clique aqui para testar a Compra Programada]  https://mariadiellen.github.io/compra-programada/**
 
 > Para disponibilizar o protótipo, publique o projeto pelo GitHub Pages e substitua o endereço acima pela URL gerada. Assim, qualquer pessoa poderá clicar no link e experimentar a demonstração.
