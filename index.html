@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compra Programada – Protótipo Interativo</title>
+<style>
+:root{--bg:#f4f1ee;--card:#fff;--text:#222;--muted:#777;--line:#ececec;--brand:#ee4d2d;--brand2:#ff7337;--soft:#fff1ec;--ok:#1a9a5b;--warn:#e67e22;--danger:#d0011b;--shadow:0 10px 40px rgba(0,0,0,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120f;--card:#26201c;--text:#f3ece8;--muted:#a79a92;--line:#3a322c;--soft:#3a2219;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17120f;--card:#26201c;--text:#f3ece8;--muted:#a79a92;--line:#3a322c;--soft:#3a2219;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px}
+h1{font-size:15px;margin:0 0 4px;text-align:center}
+.sub-top{font-size:12px;color:var(--muted);margin:0 0 10px;text-align:center}
+.demo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 14px;max-width:440px}
+.demo button{border:1px solid var(--brand);background:var(--card);color:var(--brand);border-radius:20px;padding:7px 12px;font-weight:600;cursor:pointer;font-size:12px;transition:.15s}
+.demo button:hover{opacity:.88}
+.demo button.main{background:var(--brand);color:#fff}
+.phone{width:100%;max-width:390px;height:740px;background:var(--card);border-radius:34px;box-shadow:var(--shadow);border:6px solid #222;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 16px 0}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top h2{margin:0;font-size:18px;cursor:pointer}
+.tabs{display:flex}
+.tab{flex:1;text-align:center;padding:10px 4px;font-weight:600;font-size:14px;color:#ffe3da;border:0;background:none;cursor:pointer;border-bottom:3px solid transparent}
+.tab.on{color:#fff;border-color:#fff}
+.body{flex:1;overflow-y:auto;padding:14px}
+.months{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin:0 -14px;padding-left:14px;padding-right:14px}
+.m{flex:0 0 auto;min-width:64px;text-align:center;border:1.5px solid var(--line);border-radius:14px;padding:8px 6px;background:var(--card);color:var(--text);cursor:pointer;position:relative;font-size:13px;font-weight:600}
+.m small{display:block;font-weight:400;color:var(--muted);font-size:10px}
+.m.on{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+.m.now small{color:var(--brand);font-weight:700}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--brand);color:#fff;border-radius:10px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.badge.late{background:var(--danger)}
+
+.budget-card{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:6px 0 12px;background:var(--card)}
+.budget-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
+.budget-head b{font-size:13px}
+.budget-edit{border:0;background:var(--soft);color:var(--brand);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.bar-bg{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:var(--ok);border-radius:99px;transition:width .3s,background .3s}
+.bar-fill.warn{background:var(--warn)}
+.bar-fill.over{background:var(--danger)}
+.budget-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px}
+
+.overdue-box{background:#fff4f4;border:1px solid #ffd4d4;color:#8a1919;border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+:root[data-theme="dark"] .overdue-box{background:#381a1a;border-color:#5e2929;color:#ffbdbd}
+.overdue-box button{border:0;background:var(--danger);color:#fff;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+.sec{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
+.sec b{font-size:16px}.sec span{color:var(--muted);font-size:12px}
+
+.item{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;position:relative;background:var(--card)}
+.item.drop{border-color:var(--ok);background:rgba(26,154,91,.05)}
+.emo{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:14px;line-height:1.25}
+.meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:var(--soft);color:var(--brand);padding:1px 6px;border-radius:6px;font-weight:600;font-size:10px}
+.tag.ok{background:rgba(26,154,91,.14);color:var(--ok)}
+.tag.rec{background:rgba(52,152,219,.14);color:#2980b9}
+.price-row{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.price{color:var(--brand);font-weight:700;font-size:13px}
+.old-price{color:var(--muted);text-decoration:line-through;font-size:11px}
+.actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.act-icons{display:flex;gap:2px}
+.item.done{opacity:.55}.item.done b{text-decoration:line-through}
+.ib{border:0;background:none;font-size:16px;cursor:pointer;padding:4px;color:var(--text)}
+.buy-now-mini{border:0;background:var(--brand);color:#fff;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.add{width:100%;border:2px dashed var(--brand);color:var(--brand);background:none;border-radius:14px;padding:12px;font-weight:700;cursor:pointer;font-size:14px;margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:13px}
+.info-box{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px;color:var(--text)}
+.season-box{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:12px}
+.season-box b{display:block;margin-bottom:6px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;font-weight:600}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+
+.pbtn{border:1px solid var(--brand);color:var(--brand);background:none;border-radius:16px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pbtn.set{background:var(--soft)}
+
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}
+.sheet.show{display:flex}
+.panel{background:var(--card);width:100%;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.lbl{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid button{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 0;font-weight:600;cursor:pointer;font-size:12px}
+.grid button.sel,.pill.sel{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.qty-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.qty-ctrl{display:flex;align-items:center;gap:10px}
+.qty-ctrl button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;cursor:pointer}
+.alert-box{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:12px}
+.alert-box label{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:8px}
+.row input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:9px 10px;font-size:13px}
+.row input.p{flex:0 0 95px}
+.primary-btn{width:100%;margin-top:12px;border:0;background:var(--brand);color:#fff;border-radius:12px;padding:12px;font-weight:700;font-size:14px;cursor:pointer}
+.close{width:100%;margin-top:6px;border:0;background:none;color:var(--muted);padding:8px;cursor:pointer;font-size:13px}
+
+.push{position:absolute;left:10px;right:10px;top:-140px;background:var(--card);color:var(--text);border-radius:16px;box-shadow:var(--shadow);padding:12px;z-index:9;transition:top .4s;border:1px solid var(--line)}
+.push.show{top:10px}
+.push small{color:var(--muted);font-size:11px}.push p{margin:4px 0 8px;font-size:13px}
+.push button{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;margin-right:6px;font-size:12px}
+.push button.g{background:var(--soft);color:var(--brand)}
+.toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:nowrap}
+.toast.show{opacity:1}
+
+.prod{position:absolute;inset:0;background:var(--card);z-index:3;display:flex;flex-direction:column}
+.pimg{height:230px;background:#fff;position:relative;display:grid;place-items:center;flex:0 0 auto}
+.pimg svg{width:92%;height:92%}
+.rb{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer}
+.rb.r{left:auto;right:12px;width:auto;border-radius:17px;padding:0 12px;font-size:12px;font-weight:700}
+.pinfo{flex:1;overflow-y:auto}
+.pinfo>div{padding:10px 14px;border-bottom:1px solid var(--line)}
+.prow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pp{color:var(--danger);font-size:28px;font-weight:700}.pp small{font-size:15px}
+.pix{color:var(--muted);font-size:12px}.pin{font-size:12px;margin-top:2px}
+.icons{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sold{font-size:11px;font-weight:600}
+.ib2{display:flex;gap:8px}
+.hb,.cb{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:48px;font-size:18px;position:relative}
+.hb.on{color:var(--danger);border-color:var(--danger)}
+.cb small{font-size:9px;font-weight:700;color:var(--brand)}
+.cb.on{background:var(--soft);border-color:var(--brand)}
+.cb .new{position:absolute;top:-7px;right:-6px;background:var(--brand);color:#fff;border-radius:8px;font-size:8px;padding:1px 5px;font-weight:700}
+.cb.pulse{animation:pl 1.6s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(238,77,45,.5)}70%{box-shadow:0 0 0 10px rgba(238,77,45,0)}100%{box-shadow:0 0 0 0 rgba(238,77,45,0)}}
+.vipb{background:var(--soft);font-size:12px}.vipb b{color:var(--danger)}
+.pt{font-size:15px}.ofc{background:var(--danger);color:#fff;font-size:11px;padding:1px 5px;border-radius:3px;margin-right:6px}
+.dl{font-size:13px}.dl .g{color:var(--ok);font-weight:600}
+.pbar{display:flex;align-items:stretch;height:56px;border-top:1px solid var(--line);flex:0 0 auto}
+.pbar .ic{flex:1;display:grid;place-items:center;font-size:22px;border:0;background:none;cursor:pointer}
+.pbar .buy{flex:2;background:var(--danger);color:#fff;display:grid;place-items:center;font-weight:600;border:0;cursor:pointer;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Protótipo: Feature “Compra Programada”</h1>
+<p class="sub-top">Planejamento mensal de compras, alerta de preço e controle de orçamento</p>
+<div class="demo" role="toolbar" aria-label="Controles de demonstração">
+  <button id="goProd">🛍️ Produto</button>
+  <button id="goList">📋 Minha Lista</button>
+  <button class="main" id="sim">⏭ Virar mês</button>
+  <button id="simDrop">📉 Simular queda de preço</button>
+  <button id="reset">↺ Reiniciar</button>
+</div>
+<div class="phone" id="phone">
+  <div class="push" id="push" role="status" aria-live="polite">
+    <small>🔔 Marketplace · agora</small>
+    <p id="pushTxt"></p>
+    <button id="pushGo">Ver agora</button>
+    <button class="g" id="pushX">Depois</button>
+  </div>
+
+  <!-- TELA DO PRODUTO -->
+  <div class="prod" id="prod">
+    <div class="pimg">
+      <button class="rb" id="pBackX" aria-label="Voltar">←</button>
+      <button class="rb r" id="pList" aria-label="Abrir minha lista de compra programada">📋 Minha lista</button>
+      <svg viewBox="0 0 300 200" role="img" aria-label="Rede de descanso com suporte">
+        <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d02f"/><stop offset=".2" stop-color="#f58220"/><stop offset=".4" stop-color="#e0312d"/><stop offset=".6" stop-color="#7b3fa0"/><stop offset=".8" stop-color="#2aa5d8"/><stop offset="1" stop-color="#7ac943"/></linearGradient></defs>
+        <path d="M36 62 L118 176 M264 62 L182 176 M72 180 H228" stroke="#333" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M44 66 Q150 190 256 66 Q150 112 44 66Z" fill="url(#gs)"/>
+      </svg>
+    </div>
+    <div class="pinfo">
+      <div class="prow">
+        <div>
+          <span class="pp"><small>R$</small>413,25</span> <span class="pix">no Pix ›</span>
+          <div class="pin">Ou R$435,00 em até 12x R$42,21</div>
+        </div>
+        <div class="icons">
+          <span class="sold">2mil+ Vendido(s)</span>
+          <div class="ib2">
+            <button class="hb" id="pFav" aria-label="Favoritar produto" title="Favoritar">♡</button>
+            <button class="cb pulse" id="pProg" aria-label="Programar compra" title="Compra programada">
+              <span class="new">NOVO</span>
+              <span id="pProgIc">📅</span>
+              <small id="pProgTx">Programar</small>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="vipb">Este item sai por <b>R$399,00</b> com o plano VIP ›</div>
+      <div class="pt"><span class="ofc">Oficial</span>Suporte De Rede Descanso 2,70m Até 250kg Reforçado Com Ganchos</div>
+      <div class="dl"><span class="g">Chega hoje</span> comprando até às 12h<br>Frete grátis <s>R$8,00</s> R$0,00 com cupom</div>
+    </div>
+    <div class="pbar">
+      <button class="ic" aria-label="Chat com vendedor" onclick="toast('Chat com vendedor aberto 💬')">💬</button>
+      <button class="ic" aria-label="Adicionar ao carrinho" onclick="toast('Adicionado ao carrinho 🛒')">🛒</button>
+      <button class="buy" onclick="toast('Indo para o checkout ⚡')">Compre agora</button>
+    </div>
+  </div>
+
+  <!-- TELA DE LISTA / FAVORITOS -->
+  <div class="top">
+    <div class="top-row">
+      <h2 id="back" role="button" tabindex="0">‹ Compra programada</h2>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" data-t="fav" role="tab">❤️ Favoritos</button>
+      <button class="tab on" data-t="prog" role="tab">📅 Programados</button>
+    </div>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const STORAGE_KEY = "compra_programada_v2";
+const MES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const AB = MES.map(m => m.slice(0,3));
+const SEASONAL = {
+  0: [{n:"Mochila escolar",e:"🎒",p:119.9},{n:"Caderno 10 matérias",e:"📓",p:28.5}],
+  1: [{n:"Kit Carnaval",e:"🎭",p:45.0},{n:"Garrafa térmica",e:"🧊",p:59.9}],
+  2: [{n:"Ovos de Páscoa",e:"🐰",p:54.9},{n:"Forma de chocolate",e:"🍫",p:19.9}],
+  3: [{n:"Cobertor microfibra",e:"🛏️",p:79.9},{n:"Aquecedor portátil",e:"🔥",p:149.9}],
+  4: [{n:"Presente Dia das Mães",e:"💐",p:99.9},{n:"Perfume feminino",e:"🧴",p:139.0}],
+  5: [{n:"Roupa xadrez Festa Junina",e:"🤠",p:69.9},{n:"Kit fondue",e:"🫕",p:89.9}],
+  6: [{n:"Jaqueta corta-vento",e:"🧥",p:129.9},{n:"Mala de bordo",e:"🧳",p:189.0}],
+  7: [{n:"Presente Dia dos Pais",e:"⌚",p:149.9},{n:"Kit churrasco",e:"🥩",p:79.9}],
+  8: [{n:"Ventilador de mesa",e:"🌀",p:139.9},{n:"Umidificador de ar",e:"💧",p:89.9}],
+  9: [{n:"Brinquedo educativo",e:"🧸",p:79.9},{n:"Bicicleta infantil",e:"🚲",p:349.0}],
+  10: [{n:"Smart TV 4K (Black Friday)",e:"📺",p:1899.0},{n:"Air Fryer 5L",e:"🍟",p:299.0}],
+  11: [{n:"Panetone trufado",e:"🎄",p:39.9},{n:"Pisca-pisca LED",e:"✨",p:34.9}]
+};
+const PROD = {
+  n: "Suporte de Rede Descanso 2,70m",
+  e: "🏖️",
+  p: 413.25,
+  vars: ["Arco-íris + Preto", "Cru + Grafite", "Azul Marinho"]
+};
+const DEFAULT_FAVS = [
+  {n:"Panetone trufado",e:"🎄",p:39.9,vars:["Chocolate ao leite","Doce de leite"]},
+  {n:"Material escolar",e:"🎒",p:120.0,vars:["Kit Ensino Fundamental","Kit Ensino Médio"]},
+  {n:"Fone Bluetooth",e:"🎧",p:89.9,vars:["Preto","Branco"]},
+  {n:"Ovos de Páscoa",e:"🐰",p:54.9,vars:["Ao leite 350g","Crocante 350g"]},
+  {n:"Tênis de corrida",e:"👟",p:219.9,vars:["Tam 38","Tam 40","Tam 42"]},
+  {n:"Protetor solar FPS 60",e:"🧴",p:49.9,vars:["200ml","400ml"]}
+];
+
+const init = () => ({
+  now: 11,
+  sel: 11,
+  tab: "prog",
+  id: 20,
+  budgets: {0:300, 3:250, 10:1500, 11:250},
+  favs: JSON.parse(JSON.stringify(DEFAULT_FAVS)),
+  items: [
+    {id:1, n:"Panetone trufado", e:"🎄", p:39.9, oldP:null, m:11, q:2, v:"Chocolate ao leite", rec:false, target:35.0, d:false},
+    {id:2, n:"Pisca-pisca de Natal", e:"✨", p:34.9, oldP:null, m:11, q:1, v:"Branco quente 10m", rec:false, target:null, d:false},
+    {id:3, n:"Material escolar", e:"🎒", p:120.0, oldP:null, m:0, q:1, v:"Kit Ensino Fundamental", rec:false, target:105.0, d:false},
+    {id:4, n:"Ovos de Páscoa", e:"🐰", p:54.9, oldP:null, m:3, q:2, v:"Ao leite 350g", rec:false, target:48.0, d:false},
+    {id:5, n:"Protetor solar FPS 60", e:"🧴", p:49.9, oldP:null, m:10, q:1, v:"200ml", rec:true, target:null, d:false}
+  ]
+});
+
+let S = loadState();
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : init();
+  } catch(e) { return init(); }
+}
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+const $ = s => document.querySelector(s);
+const brl = v => "R$ " + Number(v).toFixed(2).replace(".", ",");
+const cnt = m => S.items.filter(i => i.m === m && !i.d).length;
+
+function toast(t){
+  const e = $("#toast");
+  e.textContent = t;
+  e.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => e.classList.remove("show"), 2000);
+}
+
+function getOverdue(){
+  return S.items.filter(i => !i.d && i.m < S.now);
+}
+
+function render(){
+  saveState();
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === S.tab));
+  $("#body").innerHTML = S.tab === "prog" ? prog() : fav();
+  bind();
+}
+
+function prog(){
+  const its = S.items.filter(i => i.m === S.sel);
+  const tot = its.filter(i => !i.d).reduce((a, i) => a + (i.p * (i.q || 1)), 0);
+  const cap = S.budgets[S.sel] || 300;
+  const pct = Math.min(100, Math.round((tot / cap) * 100));
+  const barCls = tot > cap ? "over" : (pct >= 80 ? "warn" : "");
+  const overdue = getOverdue();
+
+  let h = `<div class="info-box">Organize suas compras por mês, defina um teto de gastos e receba alertas de queda de preço.</div><div class="months">`;
+  MES.forEach((m, k) => {
+    const c = cnt(k);
+    const isLate = k < S.now && c > 0;
+    h += `<button class="m ${k===S.sel?"on":""} ${k===S.now?"now":""}" data-m="${k}">${AB[k]}<small>${k===S.now?"mês atual":"2026"}</small>${c?`<span class="badge ${isLate?"late":""}">${c}</span>`:""}</button>`;
+  });
+  h += `</div>`;
+
+  if(overdue.length && S.sel === S.now){
+    h += `<div class="overdue-box"><span>⚠️ <b>${overdue.length} ${overdue.length>1?"itens atrasados":"item atrasado"}</b> de meses anteriores.</span><button id="pullOverdue">Trazer para ${AB[S.now]}</button></div>`;
+  }
+
+  h += `<div class="budget-card">
+    <div class="budget-head">
+      <span>Orçamento de ${MES[S.sel]}: <b>${brl(tot)}</b> / ${brl(cap)}</span>
+      <button class="budget-edit" id="editBudget">Ajustar teto</button>
+    </div>
+    <div class="bar-bg"><div class="bar-fill ${barCls}" style="width:${pct}%"></div></div>
+    <div class="budget-foot">
+      <span>${tot > cap ? "Acima do teto em " + brl(tot - cap) : "Disponível: " + brl(cap - tot)}</span>
+      <span>${pct}% utilizado</span>
+    </div>
+  </div>`;
+
+  h += `<div class="sec"><b>${MES[S.sel]}</b><span>${its.length ? its.length + (its.length>1?" itens":" item") : ""}</span></div>`;
+  if(!its.length){
+    h += `<div class="empty">🗓️<br>Nenhum item programado em ${MES[S.sel]}.<br>Adicione produtos para planejar seu mês.</div>`;
+  }
+
+  its.forEach(i => {
+    const sub = i.p * (i.q || 1);
+    const dropped = i.oldP && i.p < i.oldP;
+    h += `<div class="item ${i.d?"done":""} ${dropped?"drop":""}">
+      <div class="emo">${i.e}</div>
+      <div class="info">
+        <b>${i.q > 1 ? i.q + "x " : ""}${i.n}</b>
+        <div class="meta">
+          ${i.v ? `<span class="tag">${i.v}</span>` : ""}
+          ${i.rec ? `<span class="tag rec">↻ Mensal</span>` : ""}
+          ${dropped ? `<span class="tag ok">📉 Caiu de ${brl(i.oldP)}</span>` : (i.target ? `<span class="tag">🔔 Alvo: ${brl(i.target)}</span>` : "")}
+        </div>
+        <div class="price-row">
+          <span class="price">${brl(sub)}</span>
+          ${i.q > 1 ? `<span class="old-price" style="text-decoration:none">(${brl(i.p)} un.)</span>` : ""}
+        </div>
+      </div>
+      <div class="actions">
+        <div class="act-icons">
+          <button class="ib" data-done="${i.id}" aria-label="Marcar como comprado" title="Marcar como comprado">${i.d?"✅":"⬜"}</button>
+          <button class="ib" data-edit="${i.id}" aria-label="Editar programação" title="Editar">✏️</button>
+          <button class="ib" data-rm="${i.id}" aria-label="Remover item" title="Remover">🗑️</button>
+        </div>
+        ${!i.d ? `<button class="buy-now-mini" data-buy="${i.id}">Comprar</button>` : ""}
+      </div>
+    </div>`;
+  });
+
+  h += `<button class="add" id="addBtn">+ Adicionar item em ${MES[S.sel]}</button>`;
+
+  const sug = SEASONAL[S.sel] || [];
+  if(sug.length){
+    h += `<div class="season-box"><b>💡 Sugestões sazonais para ${MES[S.sel]}</b><div class="chips">`;
+    sug.forEach((sg, idx) => {
+      h += `<button class="chip" data-sug="${idx}">${sg.e} ${sg.n} (${brl(sg.p)}) +</button>`;
+    });
+    h += `</div></div>`;
+  }
+  return h;
+}
+
+function fav(){
+  let h = `<div class="info-box">Seus favoritos sincronizados. Toque em “Programar” para agendar o mês, variação e alerta de preço.</div>`;
+  S.favs.forEach((f, k) => {
+    const s = S.items.find(i => i.n === f.n && !i.d);
+    h += `<div class="item">
+      <div class="emo">${f.e}</div>
+      <div class="info">
+        <b>${f.n}</b>
+        <div class="price-row"><span class="price">${brl(f.p)}</span></div>
+        ${s ? `<div class="meta"><span class="tag">📅 ${MES[s.m]} · ${s.q}x</span></div>` : ""}
+      </div>
+      <button class="pbtn ${s?"set":""}" data-pf="${k}">${s?"Editar":"📅 Programar"}</button>
+    </div>`;
+  });
+  return h;
+}
+
+function sheet(html){
+  $("#panel").innerHTML = html + `<button class="close" id="cl">Cancelar</button>`;
+  $("#sheet").classList.add("show");
+  $("#cl").onclick = closeSheet;
+}
+function closeSheet(){ $("#sheet").classList.remove("show"); }
+
+function openConfigSheet(cfg){
+  let selM = cfg.m ?? S.sel;
+  let selV = cfg.v ?? (cfg.vars ? cfg.vars[0] : "Padrão");
+  let qty = cfg.q || 1;
+  let rec = !!cfg.rec;
+  let hasAlert = cfg.target != null;
+  let targetVal = cfg.target || +(cfg.p * 0.9).toFixed(2);
+
+  const varsHtml = (cfg.vars && cfg.vars.length)
+    ? `<span class="lbl">Variação</span><div class="pills" id="vPills">${cfg.vars.map(v => `<button type="button" class="pill ${v===selV?"sel":""}" data-v="${v}">${v}</button>`).join("")}</div>`
+    : "";
+
+  sheet(`
+    <h3>${cfg.title}</h3>
+    <span class="lbl">Mês da compra</span>
+    <div class="grid" id="mGrid">${MES.map((m, k) => `<button type="button" class="${k===selM?"sel":""}" data-k="${k}">${AB[k]}</button>`).join("")}</div>
+    ${varsHtml}
+    <div class="qty-row">
+      <div><b style="font-size:13px">Quantidade</b><div style="font-size:11px;color:var(--muted)">Subtotal: <span id="subPrev">${brl(cfg.p * qty)}</span></div></div>
+      <div class="qty-ctrl">
+        <button type="button" id="qMinus">−</button>
+        <b id="qVal">${qty}</b>
+        <button type="button" id="qPlus">+</button>
+      </div>
+    </div>
+    <div class="alert-box">
+      <label><input type="checkbox" id="recChk" ${rec?"checked":""}> Repetir todo mês (compra recorrente)</label>
+    </div>
+    <div class="alert-box">
+      <label><input type="checkbox" id="alChk" ${hasAlert?"checked":""}> 🔔 Alertar queda de preço</label>
+      <div class="row" id="alRow" style="display:${hasAlert?"flex":"none"}">
+        <input id="alPrice" type="number" step="0.01" value="${targetVal}" placeholder="Preço alvo (R$)">
+      </div>
+    </div>
+    <button type="button" class="primary-btn" id="saveCfg">Salvar programação</button>
+    ${cfg.onRemove ? `<button type="button" class="close" id="rmCfg" style="color:var(--danger);font-weight:700">Remover da compra programada</button>` : ""}
+  `);
+
+  $("#mGrid").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    selM = +b.dataset.k;
+    $("#mGrid").querySelectorAll("button").forEach(x => x.classList.toggle("sel", +x.dataset.k === selM));
+  });
+  if(cfg.vars){
+    $("#vPills").querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      selV = b.dataset.v;
+      $("#vPills").querySelectorAll("button").forEach(x => x.classList.toggle("sel", x.dataset.v === selV));
+    });
+  }
+  const updQty = () => { $("#qVal").textContent = qty; $("#subPrev").textContent = brl(cfg.p * qty); };
+  $("#qMinus").onclick = () => { if(qty > 1){ qty--; updQty(); } };
+  $("#qPlus").onclick = () => { qty++; updQty(); };
+  $("#alChk").onchange = e => { $("#alRow").style.display = e.target.checked ? "flex" : "none"; };
+
+  $("#saveCfg").onclick = () => {
+    const t = $("#alChk").checked ? (parseFloat($("#alPrice").value) || null) : null;
+    cfg.onSave({ m: selM, v: selV, q: qty, rec: $("#recChk").checked, target: t });
+    closeSheet();
+  };
+  if(cfg.onRemove){
+    $("#rmCfg").onclick = () => { cfg.onRemove(); closeSheet(); };
+  }
+}
+
+function bind(){
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { S.sel = +b.dataset.m; render(); });
+  document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
+    const i = S.items.find(x => x.id == b.dataset.done);
+    i.d = !i.d;
+    if(i.d && i.rec){
+      const nextM = (i.m + 1) % 12;
+      S.items.push({...i, id: S.id++, m: nextM, d: false, oldP: null});
+      toast(`Comprado ✅ Próximo agendado para ${AB[nextM]}`);
+    } else {
+      toast(i.d ? "Marcado como comprado ✅" : "Item reativado");
+    }
+    render(); renderProd();
+  });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    S.items = S.items.filter(x => x.id != b.dataset.rm);
+    render(); renderProd(); toast("Item removido");
+  });
+  document.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
+    const i = S.items.find(x => x.id == b.dataset.buy);
+    toast(`Adicionado ao carrinho: ${i.q}x ${i.n} 🛒`);
+  });
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const i = S.items.find(x => x.id == b.dataset.edit);
+    const base = S.favs.find(f => f.n === i.n) || (i.n === PROD.n ? PROD : {vars: i.v ? [i.v] : []});
+    openConfigSheet({
+      title: "Editar “" + i.n + "”",
+      p: i.p, m: i.m, q: i.q, v: i.v, rec: i.rec, target: i.target, vars: base.vars,
+      onSave: d => { Object.assign(i, d); S.sel = d.m; render(); renderProd(); toast("Programação atualizada 📅"); },
+      onRemove: () => { S.items = S.items.filter(x => x !== i); render(); renderProd(); toast("Item removido"); }
+    });
+  });
+  document.querySelectorAll("[data-pf]").forEach(b => b.onclick = () => {
+    const f = S.favs[+b.dataset.pf];
+    const s = S.items.find(i => i.n === f.n && !i.d);
+    openConfigSheet({
+      title: "Programar “" + f.n + "”",
+      p: f.p, m: s ? s.m : S.sel, q: s ? s.q : 1, v: s ? s.v : f.vars?.[0], rec: s?.rec, target: s?.target, vars: f.vars,
+      onSave: d => {
+        if(s) Object.assign(s, d);
+        else S.items.push({id: S.id++, n: f.n, e: f.e, p: f.p, oldP: null, d: false, ...d});
+        S.sel = d.m; render(); toast("Programado para " + MES[d.m] + " 📅");
+      }
+    });
+  });
+  document.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => {
+    const sg = SEASONAL[S.sel][+b.dataset.sug];
+    S.items.push({id: S.id++, n: sg.n, e: sg.e, p: sg.p, oldP: null, m: S.sel, q: 1, v: "Padrão", rec: false, target: null, d: false});
+    render(); toast(`${sg.n} adicionado em ${AB[S.sel]} 📅`);
+  });
+
+  const eb = $("#editBudget");
+  if(eb) eb.onclick = () => {
+    const cur = S.budgets[S.sel] || 300;
+    sheet(`<h3>Orçamento de ${MES[S.sel]}</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Defina quanto pretende gastar neste mês para acompanhar sua meta.</p>
+      <div class="row"><input id="bInput" type="number" step="10" value="${cur}"><button type="button" class="primary-btn" style="margin:0;width:auto;padding:0 18px" id="bSave">Salvar</button></div>`);
+    $("#bSave").onclick = () => {
+      const val = parseFloat($("#bInput").value);
+      if(val > 0){ S.budgets[S.sel] = val; closeSheet(); render(); toast("Orçamento atualizado 💰"); }
+    };
+  };
+
+  const po = $("#pullOverdue");
+  if(po) po.onclick = () => {
+    getOverdue().forEach(i => i.m = S.now);
+    render(); toast(`Itens movidos para ${MES[S.now]} 📅`);
+  };
+
+  const a = $("#addBtn");
+  if(a) a.onclick = addSheet;
+}
+
+function addSheet(){
+  let h = `<h3>Adicionar em ${MES[S.sel]}</h3>`;
+  S.favs.forEach((f, k) => {
+    h += `<div class="item"><div class="emo">${f.e}</div><div class="info"><b>${f.n}</b><span class="price">${brl(f.p)}</span></div><button class="pbtn" data-af="${k}">Adicionar</button></div>`;
+  });
+  h += `<span class="lbl">Ou cadastre um item personalizado</span>
+    <div class="row"><input id="cn" placeholder="Nome do produto…"><input class="p" id="cp" placeholder="Preço" inputmode="decimal"></div>
+    <button type="button" class="primary-btn" id="cok">Adicionar item</button>`;
+  sheet(h);
+  $("#panel").querySelectorAll("[data-af]").forEach(b => b.onclick = () => {
+    const f = S.favs[+b.dataset.af];
+    S.items.push({id: S.id++, n: f.n, e: f.e, p: f.p, oldP: null, m: S.sel, q: 1, v: f.vars?.[0] || "Padrão", rec: false, target: null, d: false});
+    closeSheet(); render(); toast("Item adicionado 📅");
+  });
+  $("#cok").onclick = () => {
+    const n = $("#cn").value.trim();
+    if(!n) return;
+    const p = parseFloat(($("#cp").value || "0").replace(",", ".")) || 0;
+    S.items.push({id: S.id++, n, e: "🛍️", p, oldP: null, m: S.sel, q: 1, v: "Padrão", rec: false, target: null, d: false});
+    closeSheet(); render(); toast("Item adicionado 📅");
+  };
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
+
+$("#sim").onclick = () => {
+  S.now = (S.now + 1) % 12;
+  S.tab = "prog";
+  S.sel = S.now;
+  render();
+  const c = cnt(S.now);
+  const late = getOverdue().length;
+  $("#pushTxt").innerHTML = c
+    ? `Chegou <b>${MES[S.now]}</b>! Você tem <b>${c} ${c>1?"itens programados":"item programado"}</b>${late?` (+${late} atrasado)`:""}.`
+    : `Chegou <b>${MES[S.now]}</b>! Que tal planejar suas compras do mês?`;
+  $("#push").classList.add("show");
+};
+
+$("#simDrop").onclick = () => {
+  const cand = S.items.find(i => !i.d && !i.oldP);
+  if(!cand){ toast("Todos os itens ativos já estão com oferta!"); return; }
+  cand.oldP = cand.p;
+  cand.p = +(cand.p * 0.82).toFixed(2);
+  S.tab = "prog";
+  S.sel = cand.m;
+  render();
+  $("#pushTxt").innerHTML = `📉 <b>Queda de preço!</b> “${cand.n}” baixou de ${brl(cand.oldP)} para <b>${brl(cand.p)}</b>.`;
+  $("#push").classList.add("show");
+};
+
+$("#pushX").onclick = () => $("#push").classList.remove("show");
+$("#pushGo").onclick = () => { $("#push").classList.remove("show"); show("list"); };
+$("#reset").onclick = () => {
+  localStorage.removeItem(STORAGE_KEY);
+  S = init();
+  $("#push").classList.remove("show");
+  closeSheet(); render(); renderProd(); show("prod");
+  toast("Protótipo reiniciado ↺");
+};
+
+const findP = () => S.items.find(i => i.n === PROD.n && !i.d);
+const isPFav = () => S.favs.some(f => f.n === PROD.n);
+
+function renderProd(){
+  const s = findP(), b = $("#pProg");
+  b.classList.toggle("on", !!s);
+  b.classList.toggle("pulse", !s);
+  $("#pProgIc").textContent = s ? "✅" : "📅";
+  $("#pProgTx").textContent = s ? AB[s.m] : "Programar";
+
+  const fb = $("#pFav");
+  const favOn = isPFav();
+  fb.classList.toggle("on", favOn);
+  fb.textContent = favOn ? "♥" : "♡";
+}
+
+function show(v){
+  $("#prod").style.display = v === "prod" ? "flex" : "none";
+  if(v === "list") render();
+}
+
+$("#pFav").onclick = () => {
+  if(isPFav()){
+    S.favs = S.favs.filter(f => f.n !== PROD.n);
+    toast("Removido dos favoritos");
+  } else {
+    S.favs.unshift({n: PROD.n, e: PROD.e, p: PROD.p, vars: PROD.vars});
+    toast("Salvo em Favoritos ❤️");
+  }
+  saveState(); renderProd();
+};
+
+$("#pProg").onclick = () => {
+  const s = findP();
+  openConfigSheet({
+    title: s ? "Editar programação do produto" : "Programar compra deste item",
+    p: PROD.p, m: s ? s.m : S.sel, q: s ? s.q : 1, v: s ? s.v : PROD.vars[0], rec: s?.rec, target: s?.target, vars: PROD.vars,
+    onSave: d => {
+      if(s) Object.assign(s, d);
+      else S.items.push({id: S.id++, n: PROD.n, e: PROD.e, p: PROD.p, oldP: null, d: false, ...d});
+      S.sel = d.m; saveState(); renderProd();
+      toast("Programado para " + MES[d.m] + " 📅");
+    },
+    onRemove: s ? () => {
+      S.items = S.items.filter(i => i !== s);
+      saveState(); renderProd(); toast("Removido da compra programada");
+    } : null
+  });
+};
+
+$("#goProd").onclick = () => { renderProd(); show("prod"); };
+$("#goList").onclick = () => show("list");
+$("#pList").onclick = () => show("list");
+$("#back").onclick = () => { renderProd(); show("prod"); };
+
+render(); renderProd(); show("prod");
+</script>
+</body>
+</html>
